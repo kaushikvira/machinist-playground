@@ -8,19 +8,24 @@ import (
 func TestGreeting(t *testing.T) {
 	tests := []struct {
 		name  string
+		greet string
 		in    string
 		shout bool
 		want  string
 	}{
-		{"default", "", false, "hello, world"},
-		{"name", "Ada", false, "hello, Ada"},
-		{"shout name", "Ada", true, "HELLO, ADA"},
-		{"shout default", "", true, "HELLO, WORLD"},
+		{"default", "hello", "", false, "hello, world"},
+		{"name", "hello", "Ada", false, "hello, Ada"},
+		{"custom greet", "Hey", "Ada", false, "Hey, Ada"},
+		{"custom greet default name", "Hey", "", false, "Hey, world"},
+		{"empty greet falls back to hello", "", "Ada", false, "hello, Ada"},
+		{"shout name", "hello", "Ada", true, "HELLO, ADA"},
+		{"shout custom greet", "Hey", "Ada", true, "HEY, ADA"},
+		{"shout default", "hello", "", true, "HELLO, WORLD"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := greeting(tc.in, tc.shout); got != tc.want {
-				t.Errorf("greeting(%q, %v) = %q, want %q", tc.in, tc.shout, got, tc.want)
+			if got := greeting(tc.greet, tc.in, tc.shout); got != tc.want {
+				t.Errorf("greeting(%q, %q, %v) = %q, want %q", tc.greet, tc.in, tc.shout, got, tc.want)
 			}
 		})
 	}
@@ -28,6 +33,7 @@ func TestGreeting(t *testing.T) {
 
 const wantUsage = `Usage: playground [flags]
 
+  --greet string   custom greeting word (default "hello")
   --name string    name to greet (default "world")
   --shout          print the greeting in uppercase
   --version        print the version and exit
@@ -42,6 +48,10 @@ func TestRun(t *testing.T) {
 	}{
 		{name: "no flag", args: nil, want: "hello, world\n"},
 		{name: "name flag", args: []string{"--name", "Ada"}, want: "hello, Ada\n"},
+		{name: "greet flag", args: []string{"--greet", "Hey", "--name", "Ada"}, want: "Hey, Ada\n"},
+		{name: "greet flag default name", args: []string{"--greet", "Hey"}, want: "Hey, world\n"},
+		{name: "empty greet flag falls back to hello", args: []string{"--greet", "", "--name", "Ada"}, want: "hello, Ada\n"},
+		{name: "greet and shout flag", args: []string{"--greet", "Hey", "--name", "Ada", "--shout"}, want: "HEY, ADA\n"},
 		{name: "empty name flag falls back to world", args: []string{"--name", ""}, want: "hello, world\n"},
 		{name: "shout name flag", args: []string{"--name", "Ada", "--shout"}, want: "HELLO, ADA\n"},
 		{name: "shout default", args: []string{"--shout"}, want: "HELLO, WORLD\n"},
