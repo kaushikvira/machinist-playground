@@ -38,6 +38,10 @@ func TestRun(t *testing.T) {
 		{name: "shout name flag", args: []string{"--name", "Ada", "--shout"}, want: "HELLO, ADA\n"},
 		{name: "shout default", args: []string{"--shout"}, want: "HELLO, WORLD\n"},
 		{name: "shout empty name falls back to world", args: []string{"--name", "", "--shout"}, want: "HELLO, WORLD\n"},
+		{name: "upper name flag", args: []string{"--name", "Ada", "--upper"}, want: "HELLO, ADA\n"},
+		{name: "upper default", args: []string{"--upper"}, want: "HELLO, WORLD\n"},
+		{name: "upper empty name falls back to world", args: []string{"--name", "", "--upper"}, want: "HELLO, WORLD\n"},
+		{name: "upper and shout together", args: []string{"--name", "Ada", "--upper", "--shout"}, want: "HELLO, ADA\n"},
 		{name: "version flag", args: []string{"--version"}, want: "playground 0.1.0\n"},
 	}
 	for _, tt := range tests {
