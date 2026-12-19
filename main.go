@@ -1,8 +1,11 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"os"
 	"strings"
 )
 
@@ -18,9 +21,23 @@ func greeting(name string, shout bool) string {
 }
 
 func main() {
-	name := flag.String("name", "", "name to greet (default \"world\")")
-	shout := flag.Bool("shout", false, "print the greeting in uppercase")
-	flag.Parse()
+	if err := run(os.Args[1:], os.Stdout); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
 
-	fmt.Println(greeting(*name, *shout))
+func run(args []string, stdout io.Writer) error {
+	fs := flag.NewFlagSet("playground", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	name := fs.String("name", "world", "name to greet")
+	shout := fs.Bool("shout", false, "print the greeting in uppercase")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	_, err := fmt.Fprintln(stdout, greeting(*name, *shout))
+	return err
 }
