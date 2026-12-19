@@ -9,6 +9,9 @@ import (
 	"strings"
 )
 
+// version is the current release version printed by --version.
+const version = "0.1.0"
+
 func greeting(name string, shout bool) string {
 	if name == "" {
 		name = "world"
@@ -35,7 +38,12 @@ func run(args []string, stdout io.Writer) error {
 	fs.SetOutput(io.Discard)
 	name := fs.String("name", "world", "name to greet")
 	shout := fs.Bool("shout", false, "print the greeting in uppercase")
+	showVersion := fs.Bool("version", false, "print the version and exit")
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *showVersion {
+		_, err := fmt.Fprintf(stdout, "playground %s\n", version)
 		return err
 	}
 	_, err := fmt.Fprintln(stdout, greeting(*name, *shout))

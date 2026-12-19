@@ -38,6 +38,7 @@ func TestRun(t *testing.T) {
 		{name: "shout name flag", args: []string{"--name", "Ada", "--shout"}, want: "HELLO, ADA\n"},
 		{name: "shout default", args: []string{"--shout"}, want: "HELLO, WORLD\n"},
 		{name: "shout empty name falls back to world", args: []string{"--name", "", "--shout"}, want: "HELLO, WORLD\n"},
+		{name: "version flag", args: []string{"--version"}, want: "playground 0.1.0\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -49,6 +50,16 @@ func TestRun(t *testing.T) {
 				t.Errorf("run(%v) = %q, want %q", tt.args, buf.String(), tt.want)
 			}
 		})
+	}
+}
+
+func TestRunVersionTakesPrecedence(t *testing.T) {
+	var buf bytes.Buffer
+	if err := run([]string{"--name", "Ada", "--version"}, &buf); err != nil {
+		t.Fatalf("run(--name Ada --version) returned error: %v", err)
+	}
+	if buf.String() != "playground 0.1.0\n" {
+		t.Errorf("run(--name Ada --version) = %q, want %q", buf.String(), "playground 0.1.0\n")
 	}
 }
 
