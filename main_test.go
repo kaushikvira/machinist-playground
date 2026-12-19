@@ -26,6 +26,14 @@ func TestGreeting(t *testing.T) {
 	}
 }
 
+const wantUsage = `Usage: playground [flags]
+
+  --name string    name to greet (default "world")
+  --shout          print the greeting in uppercase
+  --version        print the version and exit
+  --help           show usage and exit
+`
+
 func TestRun(t *testing.T) {
 	tests := []struct {
 		name string
@@ -39,6 +47,8 @@ func TestRun(t *testing.T) {
 		{name: "shout default", args: []string{"--shout"}, want: "HELLO, WORLD\n"},
 		{name: "shout empty name falls back to world", args: []string{"--name", "", "--shout"}, want: "HELLO, WORLD\n"},
 		{name: "version flag", args: []string{"--version"}, want: "playground 0.1.0\n"},
+		{name: "help flag", args: []string{"--help"}, want: wantUsage},
+		{name: "-h flag", args: []string{"-h"}, want: wantUsage},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -60,6 +70,16 @@ func TestRunVersionTakesPrecedence(t *testing.T) {
 	}
 	if buf.String() != "playground 0.1.0\n" {
 		t.Errorf("run(--name Ada --version) = %q, want %q", buf.String(), "playground 0.1.0\n")
+	}
+}
+
+func TestRunHelpTakesPrecedence(t *testing.T) {
+	var buf bytes.Buffer
+	if err := run([]string{"--name", "Ada", "--help"}, &buf); err != nil {
+		t.Fatalf("run(--name Ada --help) returned error: %v", err)
+	}
+	if buf.String() != wantUsage {
+		t.Errorf("run(--name Ada --help) = %q, want %q", buf.String(), wantUsage)
 	}
 }
 
