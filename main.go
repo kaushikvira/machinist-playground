@@ -12,6 +12,15 @@ import (
 // version is the current release version printed by --version.
 const version = "0.1.0"
 
+// usageText is printed by --help (and -h).
+const usageText = `Usage: playground [flags]
+
+  --name string    name to greet (default "world")
+  --shout          print the greeting in uppercase
+  --version        print the version and exit
+  --help           show usage and exit
+`
+
 func greeting(name string, shout bool) string {
 	if name == "" {
 		name = "world"
@@ -25,9 +34,6 @@ func greeting(name string, shout bool) string {
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return
-		}
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -39,7 +45,18 @@ func run(args []string, stdout io.Writer) error {
 	name := fs.String("name", "world", "name to greet")
 	shout := fs.Bool("shout", false, "print the greeting in uppercase")
 	showVersion := fs.Bool("version", false, "print the version and exit")
+	showHelp := fs.Bool("help", false, "show usage and exit")
 	if err := fs.Parse(args); err != nil {
+		// -h (and -help, if help were undefined) returns ErrHelp;
+		// print usage to stdout and succeed, like --help.
+		if errors.Is(err, flag.ErrHelp) {
+			_, err := fmt.Fprint(stdout, usageText)
+			return err
+		}
+		return err
+	}
+	if *showHelp {
+		_, err := fmt.Fprint(stdout, usageText)
 		return err
 	}
 	if *showVersion {
