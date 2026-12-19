@@ -15,17 +15,21 @@ const version = "0.1.0"
 // usageText is printed by --help (and -h).
 const usageText = `Usage: playground [flags]
 
+  --greet string   custom greeting word (default "hello")
   --name string    name to greet (default "world")
   --shout          print the greeting in uppercase
   --version        print the version and exit
   --help           show usage and exit
 `
 
-func greeting(name string, shout bool) string {
+func greeting(greet, name string, shout bool) string {
+	if greet == "" {
+		greet = "hello"
+	}
 	if name == "" {
 		name = "world"
 	}
-	g := "hello, " + name
+	g := greet + ", " + name
 	if shout {
 		return strings.ToUpper(g)
 	}
@@ -42,6 +46,7 @@ func main() {
 func run(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("playground", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
+	greet := fs.String("greet", "hello", "custom greeting word")
 	name := fs.String("name", "world", "name to greet")
 	shout := fs.Bool("shout", false, "print the greeting in uppercase")
 	upper := fs.Bool("upper", false, "print the greeting in uppercase (alias for --shout)")
@@ -64,6 +69,6 @@ func run(args []string, stdout io.Writer) error {
 		_, err := fmt.Fprintf(stdout, "playground %s\n", version)
 		return err
 	}
-	_, err := fmt.Fprintln(stdout, greeting(*name, *shout || *upper))
+	_, err := fmt.Fprintln(stdout, greeting(*greet, *name, *shout || *upper))
 	return err
 }
