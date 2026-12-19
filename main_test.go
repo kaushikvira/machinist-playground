@@ -5,6 +5,27 @@ import (
 	"testing"
 )
 
+func TestGreeting(t *testing.T) {
+	tests := []struct {
+		name  string
+		in    string
+		shout bool
+		want  string
+	}{
+		{"default", "", false, "hello, world"},
+		{"name", "Ada", false, "hello, Ada"},
+		{"shout name", "Ada", true, "HELLO, ADA"},
+		{"shout default", "", true, "HELLO, WORLD"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := greeting(tc.in, tc.shout); got != tc.want {
+				t.Errorf("greeting(%q, %v) = %q, want %q", tc.in, tc.shout, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestRun(t *testing.T) {
 	tests := []struct {
 		name string
@@ -14,6 +35,9 @@ func TestRun(t *testing.T) {
 		{name: "no flag", args: nil, want: "hello, world\n"},
 		{name: "name flag", args: []string{"--name", "Ada"}, want: "hello, Ada\n"},
 		{name: "empty name flag falls back to world", args: []string{"--name", ""}, want: "hello, world\n"},
+		{name: "shout name flag", args: []string{"--name", "Ada", "--shout"}, want: "HELLO, ADA\n"},
+		{name: "shout default", args: []string{"--shout"}, want: "HELLO, WORLD\n"},
+		{name: "shout empty name falls back to world", args: []string{"--name", "", "--shout"}, want: "HELLO, WORLD\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
