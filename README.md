@@ -3,5 +3,9 @@
 A tiny Go CLI used to try out [Machinist](https://github.com/owainlewis/machinist) jobs.
 
 ```sh
-go run .        # hello, world
+go run .                  # hello, world
+go run . --name Ada       # hello, Ada
+go run . --name Ada --shout  # HELLO, ADA
 ```
+
+`--shout` prints the greeting in all uppercase; without it the greeting stays as-is.
